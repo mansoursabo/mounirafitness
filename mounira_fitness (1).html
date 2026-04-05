@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mounira Fit">
+<title>Séance de Mounira</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0a0a; --sf:#141414; --sf2:#1c1c1c; --bd:rgba(255,255,255,.08);
+    --tx:#f0ede8; --mu:#777;
+    --tc:#c4614a; --tcL:#e07a62; --tcD:rgba(196,97,74,.15);
+    --gr:#4a9e72; --grL:#62c48e; --grD:rgba(74,158,114,.15);
+    --vi:#7b5ea7; --viL:#9d7fcb; --viD:rgba(123,94,167,.15);
+    --go:#d4a847;
+    --r:16px;
+    --sat:env(safe-area-inset-top,44px);
+    --sab:env(safe-area-inset-bottom,34px);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{height:100%;background:var(--bg)}
+  body{background:var(--bg);color:var(--tx);font-family:'Outfit',-apple-system,sans-serif;
+    min-height:100%;max-width:430px;margin:0 auto;
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+
+  /* HEADER */
+  .hdr{padding:calc(var(--sat) + 14px) 20px 16px;
+    background:linear-gradient(180deg,#0e0e0e 70%,transparent);
+    position:sticky;top:0;z-index:100;
+    -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    border-bottom:1px solid var(--bd)}
+  .hdr p{font-size:11px;color:var(--mu);letter-spacing:2px;text-transform:uppercase}
+  .hdr h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;margin-top:2px}
+  .wbadge{display:inline-flex;align-items:center;gap:5px;
+    background:var(--go);color:#000;font-size:10px;font-weight:700;
+    letter-spacing:2px;padding:4px 12px;border-radius:20px;margin-top:10px}
+
+  /* WEEK */
+  .wgrid{padding:18px 13px calc(var(--sab) + 24px);display:flex;flex-direction:column;gap:9px}
+  .dc{border-radius:var(--r);border:1px solid var(--bd);background:var(--sf);overflow:hidden;
+    transition:transform .15s ease;-webkit-user-select:none;user-select:none}
+  .dc.click{cursor:pointer}.dc.click:active{transform:scale(.975)}.dc.dim{opacity:.42}
+  .dci{display:flex;align-items:center;padding:14px 15px;gap:13px}
+  .dn{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;min-width:40px;text-align:center}
+  .di{flex:1;min-width:0}
+  .di-lbl{font-size:10px;letter-spacing:2.5px;color:var(--mu);text-transform:uppercase}
+  .di-ttl{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:1.5px;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .di-sub{font-size:11px;color:var(--mu);margin-top:2px}
+  .dbg{font-size:10px;font-weight:700;letter-spacing:1px;padding:5px 11px;
+    border-radius:20px;white-space:nowrap;text-transform:uppercase}
+  .darr{font-size:20px;color:var(--mu);margin-left:3px;flex-shrink:0}
+
+  .tf{border-left:3px solid var(--tc)}
+  .tf .dn,.tf .di-ttl{color:var(--tcL)}.tf .dbg{background:var(--tcD);color:var(--tcL)}
+  .tf .dci{background:linear-gradient(120deg,rgba(196,97,74,.07) 0%,transparent 55%)}
+  .ta{border-left:3px solid var(--gr)}
+  .ta .dn,.ta .di-ttl{color:var(--grL)}.ta .dbg{background:var(--grD);color:var(--grL)}
+  .ta .dci{background:linear-gradient(120deg,rgba(74,158,114,.07) 0%,transparent 55%)}
+  .tm{border-left:3px solid var(--vi)}
+  .tm .dn,.tm .di-ttl{color:var(--viL)}.tm .dbg{background:var(--viD);color:var(--viL)}
+  .tm .dci{background:linear-gradient(120deg,rgba(123,94,167,.07) 0%,transparent 55%)}
+  .tg{border-left:3px solid var(--go)}
+  .tg .dn,.tg .di-ttl{color:var(--go)}.tg .dbg{background:rgba(212,168,71,.15);color:var(--go)}
+  .tg .dci{background:linear-gradient(120deg,rgba(212,168,71,.07) 0%,transparent 55%)}
+  .tr{border-left:3px solid #2a2a2a}.tr .dn,.tr .di-ttl,.tr .dbg{color:#444}
+  .tr .dbg{background:rgba(255,255,255,.04)}
+
+  /* SESSION PANEL */
+  .sp{position:fixed;inset:0;background:var(--bg);z-index:200;
+    transform:translateY(100%);transition:transform .42s cubic-bezier(.32,.72,0,1);
+    overflow-y:scroll;-webkit-overflow-scrolling:touch;
+    max-width:430px;left:50%;margin-left:-215px;
+    padding-bottom:calc(var(--sab) + 90px)}
+  @media(max-width:430px){.sp{margin-left:0;left:0}}
+  .sp.open{transform:translateY(0)}
+
+  .sh{padding:calc(var(--sat) + 10px) 17px 18px;position:sticky;top:0;z-index:10;
+    -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    background:rgba(10,10,10,.93);border-bottom:1px solid var(--bd)}
+  .btnbk{display:inline-flex;align-items:center;gap:6px;
+    background:var(--sf2);border:1px solid var(--bd);color:var(--mu);
+    border-radius:30px;padding:10px 16px;font-family:'Outfit',sans-serif;
+    font-size:13px;cursor:pointer;margin-bottom:13px;min-height:44px}
+  .btnbk:active{opacity:.7}
+  .stop{display:flex;align-items:flex-end;justify-content:space-between}
+  .slbl{font-size:10px;color:var(--mu);letter-spacing:3px;text-transform:uppercase}
+  .sttl{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;margin-top:3px}
+  .smeta{font-size:12px;color:var(--mu);margin-top:5px}
+  .sdur{font-family:'Bebas Neue',sans-serif;font-size:50px;line-height:1;color:#333}
+  .sdur small{font-size:14px;font-family:'Outfit',sans-serif}
+
+  /* COACH */
+  .cb{margin:16px 13px 0;padding:17px 17px 14px;border-radius:var(--r);
+    border:1px solid;position:relative;overflow:hidden}
+  .cb p{font-size:13.5px;line-height:1.65;font-style:italic;color:var(--tx)}
+  .csig{font-size:11px;margin-top:10px;letter-spacing:1.5px;font-weight:700}
+
+  /* EXERCISES */
+  .el{padding:13px 13px 0;display:flex;flex-direction:column;gap:13px}
+  .ec{background:var(--sf);border-radius:var(--r);border:1px solid var(--bd);overflow:hidden}
+  .esvg{width:100%;height:200px;display:block}
+  .esvg svg{width:100%;height:100%;display:block}
+  .ebody{padding:14px 15px 16px}
+  .ecnt{font-size:10px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+  .ename{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1.5px;line-height:1}
+  .pills{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 13px}
+  .pill{background:var(--sf2);border:1px solid var(--bd);border-radius:20px;
+    padding:6px 13px;font-size:12px;font-weight:600;color:var(--tx);white-space:nowrap}
+  .tbox{display:flex;gap:9px;align-items:flex-start;
+    border-top:1px solid var(--bd);padding-top:12px;
+    font-size:13px;color:var(--mu);line-height:1.6}
+  .tico{font-size:16px;flex-shrink:0;margin-top:1px}
+
+  /* FAB */
+  .fab{position:fixed;bottom:calc(var(--sab) + 16px);
+    right:max(16px,calc(50% - 215px + 16px));
+    background:var(--tx);color:#0a0a0a;border:none;border-radius:30px;
+    padding:0 22px;height:52px;font-family:'Bebas Neue',sans-serif;
+    font-size:17px;letter-spacing:2px;cursor:pointer;
+    display:none;align-items:center;gap:8px;
+    box-shadow:0 6px 28px rgba(0,0,0,.6);z-index:300;
+    transition:transform .15s;min-height:44px}
+  .fab:active{transform:scale(.96)}.fab.show{display:flex}
+
+  /* TIMER */
+  .tmr{position:fixed;inset:0;z-index:400;background:rgba(8,8,8,.97);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    max-width:430px;left:50%;margin-left:-215px;padding-bottom:var(--sab)}
+  @media(max-width:430px){.tmr{margin-left:0;left:0}}
+  .tmr.show{display:flex}
+  .tnum{font-family:'Bebas Neue',sans-serif;font-size:112px;line-height:1;
+    letter-spacing:-4px;transition:color .3s}
+  .tlbl{font-size:11px;color:var(--mu);letter-spacing:3px;margin-top:4px}
+  .tpres{display:flex;gap:10px;margin-top:26px}
+  .tpre{background:var(--sf2);border:1px solid var(--bd);color:var(--mu);
+    border-radius:30px;padding:10px 20px;font-family:'Outfit',sans-serif;
+    font-size:14px;font-weight:600;cursor:pointer;min-height:44px;
+    display:flex;align-items:center}
+  .tpre:active{opacity:.7}
+  .tbtns{display:flex;gap:14px;margin-top:26px;align-items:center}
+  .tbtn{background:var(--sf2);border:1px solid var(--bd);color:var(--tx);
+    border-radius:50%;width:60px;height:60px;font-size:22px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tbtn.big{width:76px;height:76px;font-size:28px;background:var(--tx);color:#000;border:none}
+  .tbtn:active{opacity:.7}
+  .tcls{position:absolute;top:calc(var(--sat) + 10px);right:17px;
+    background:var(--sf2);border:1px solid var(--bd);color:var(--mu);
+    border-radius:50%;width:44px;height:44px;font-size:18px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+  @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .dc{animation:up .5s ease both}
+  .dc:nth-child(1){animation-delay:.04s}.dc:nth-child(2){animation-delay:.08s}
+  .dc:nth-child(3){animation-delay:.12s}.dc:nth-child(4){animation-delay:.16s}
+  .dc:nth-child(5){animation-delay:.20s}.dc:nth-child(6){animation-delay:.24s}
+  .dc:nth-child(7){animation-delay:.28s}
+  ::-webkit-scrollbar{display:none}*{scrollbar-width:none}
+</style>
+</head>
+<body>
+
+<div id="main">
+  <div class="hdr">
+    <p>Ton programme personnel</p>
+    <h1>SÉANCE DE MOUNIRA</h1>
+    <span class="wbadge">⚡ SEMAINE TYPE · 4 SÉANCES</span>
+  </div>
+  <div class="wgrid" id="wgrid"></div>
+</div>
+
+<div class="sp" id="sp">
+  <div class="sh" id="sh"></div>
+  <div class="cb" id="cb"></div>
+  <div class="el" id="el"></div>
+</div>
+
+<button class="fab" id="fab" onclick="openT()">⏱ TIMER REPOS</button>
+
+<div class="tmr" id="tmr">
+  <button class="tcls" onclick="closeT()">✕</button>
+  <div class="tnum" id="tnum">45</div>
+  <div class="tlbl">SECONDES DE REPOS</div>
+  <div class="tpres">
+    <button class="tpre" onclick="setTV(30)">30s</button>
+    <button class="tpre" onclick="setTV(45)">45s</button>
+    <button class="tpre" onclick="setTV(60)">60s</button>
+  </div>
+  <div class="tbtns">
+    <button class="tbtn" onclick="resetTV()">↺</button>
+    <button class="tbtn big" id="tplay" onclick="toggleTV()">▶</button>
+    <button class="tbtn" onclick="closeT()">✕</button>
+  </div>
+</div>
+
+<script>
+/* ── SVG helpers ── */
+const SK='#b8845a';
+function W(content){return`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" style="display:block"><rect width="320" height="200" fill="#0f0f0f"/>${content}</svg>`}
+function H(cx,cy,rx,ry,c){rx=rx||10;ry=ry||12;return`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${SK}" stroke="${c}" stroke-width="2.2"/>`}
+function L(x1,y1,x2,y2,w,c,cap){w=w||3.5;cap=cap||'round';return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"/>`}
+function J(cx,cy,r,c){r=r||4.5;return`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" opacity=".9"/>`}
+function M(cx,cy,rx,ry,c,op){op=op||.2;return`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${op}"/>`}
+function GND(y,c){y=y||182;c=c||'#252525';return`<line x1="15" y1="${y}" x2="305" y2="${y}" stroke="${c}" stroke-width="1.5"/>`}
+function LBL(t,c){return`<text x="160" y="16" fill="${c}" font-family="sans-serif" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="2" opacity=".7">${t}</text>`}
+function ARR(x1,y1,x2,y2,c,op){op=op||.6;const dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy),ux=dx/l,uy=dy/l,px=-uy,py=ux;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.8" stroke-dasharray="5,3" opacity="${op}"/><polygon points="${x2},${y2} ${x2-ux*9+px*4},${y2-uy*9+py*4} ${x2-ux*9-px*4},${y2-uy*9-py*4}" fill="${c}" opacity="${op}"/>`}
+function NK(x1,y1,x2,y2,c){return L(x1,y1,x2,y2,2.8,c)}
+
+/* ════ SQUAT ════ */
+const SVG_squat=c=>W(`${LBL('SQUAT',c)}${GND(185)}
+  <ellipse cx="160" cy="185" rx="40" ry="5" fill="${c}" opacity=".07"/>
+  ${L(122,185,148,185,5,c)}${L(172,185,196,185,5,c)}
+  ${L(135,185,118,150,4,c)}${L(185,185,202,150,4,c)}
+  ${J(118,150,5.5,c)}${J(202,150,5.5,c)}
+  ${L(118,150,142,112,4.5,c)}${L(202,150,178,112,4.5,c)}
+  ${L(142,112,178,112,5,c)}${J(142,112,5,c)}${J(178,112,5,c)}
+  ${M(160,112,26,11,c,.25)}
+  ${L(160,112,156,70,5,c)}${L(133,80,187,80,3.5,c)}
+  ${L(133,80,108,96,3,c)}${L(108,96,94,110,2.5,c)}
+  ${L(187,80,212,96,3,c)}${L(212,96,226,110,2.5,c)}
+  ${NK(156,70,158,58,c)}${H(160,47,10,12,c)}
+  <path d="M118 150 Q100 122 116 106" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="4,3" opacity=".4"/>
+  <text x="118" y="175" fill="${c}" font-size="9" font-family="sans-serif" opacity=".45">90°</text>`);
+
+/* ════ HIP THRUST ════ */
+const SVG_hipThrust=c=>W(`${LBL('HIP THRUST',c)}${GND(185)}
+  <rect x="38" y="110" width="82" height="15" rx="5" fill="#1d1d1d" stroke="#303030" stroke-width="1.5"/>
+  <rect x="42" y="125" width="8" height="18" rx="2" fill="#181818"/>
+  <rect x="104" y="125" width="8" height="18" rx="2" fill="#181818"/>
+  <ellipse cx="200" cy="185" rx="50" ry="5" fill="${c}" opacity=".07"/>
+  ${L(155,185,185,185,5,c)}${L(210,185,235,185,5,c)}
+  ${L(168,185,162,148,4,c)}${L(222,185,218,148,4,c)}
+  ${J(162,148,5.5,c)}${J(218,148,5.5,c)}
+  ${L(162,148,148,108,4.5,c)}${L(218,148,182,108,4.5,c)}
+  ${J(165,108,8,c)}${M(165,108,32,14,c,.3)}
+  <rect x="148" y="104" width="32" height="6" rx="3" fill="${c}" opacity=".28"/>
+  ${L(165,108,95,98,5,c)}${J(95,98,5.5,c)}${L(70,98,120,98,4,c)}
+  ${L(70,98,62,118,3,c)}${L(62,118,55,138,2.5,c)}
+  ${L(120,98,128,116,3,c)}${L(128,116,132,135,2.5,c)}
+  ${NK(95,98,92,86,c)}${H(90,76,10,12,c)}
+  ${ARR(165,108,165,78,c,.65)}`);
+
+/* ════ ÉLÉVATION LATÉRALE JAMBE ════ */
+const SVG_elevLat=c=>W(`${LBL('ÉLÉVATION LATÉRALE',c)}${GND(185)}
+  <ellipse cx="162" cy="185" rx="22" ry="4" fill="${c}" opacity=".07"/>
+  ${L(150,185,175,185,5,c)}${L(162,185,160,148,4,c)}
+  ${J(160,148,5.5,c)}${L(160,148,158,102,4.5,c)}
+  ${L(158,102,154,62,5,c)}${L(130,73,178,73,3.5,c)}
+  ${L(130,73,118,96,3,c)}${L(118,96,115,116,2.5,c)}
+  ${L(178,73,190,90,3,c)}${L(190,90,194,110,2.5,c)}
+  ${NK(154,62,152,50,c)}${H(153,40,10,12,c)}
+  ${L(158,102,110,80,4.5,c)}${J(110,80,5.5,c)}
+  ${L(110,80,80,94,4,c)}
+  <ellipse cx="75" cy="96" rx="9" ry="5" fill="${c}" opacity=".45" transform="rotate(-20,75,96)"/>
+  ${M(155,102,22,14,c,.28)}
+  <path d="M160 148 Q112 130 110 80" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="5,3" opacity=".4"/>
+  ${ARR(110,80,80,66,c,.55)}`);
+
+/* ════ FENTE BULGARE ════ */
+const SVG_fenteBulgare=c=>W(`${LBL('FENTE BULGARE',c)}${GND(185)}
+  <rect x="208" y="138" width="68" height="12" rx="4" fill="#1d1d1d" stroke="#303030" stroke-width="1.5"/>
+  <rect x="212" y="150" width="7" height="16" rx="2" fill="#181818"/><rect x="262" y="150" width="7" height="16" rx="2" fill="#181818"/>
+  <ellipse cx="105" cy="185" rx="38" ry="4" fill="${c}" opacity=".07"/>
+  ${L(75,185,110,185,5,c)}${L(90,185,86,145,4,c)}${J(86,145,6,c)}
+  ${L(86,145,130,108,4.5,c)}
+  ${L(222,140,250,140,5,c)}${L(236,140,212,108,4,c)}${J(212,108,5.5,c)}
+  ${L(130,108,212,108,4.5,c)}${J(130,108,6.5,c)}
+  ${M(130,108,30,13,c,.3)}
+  ${L(166,108,163,62,5,c)}${L(140,73,192,73,3.5,c)}
+  ${L(140,73,130,96,3,c)}${L(192,73,200,96,3,c)}
+  ${NK(163,62,162,50,c)}${H(163,40,10,12,c)}
+  ${ARR(166,108,166,132,c,.5)}
+  <path d="M86 145 Q68 128 83 116" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3,2" opacity=".4"/>
+  <text x="67" y="145" fill="${c}" font-size="9" font-family="sans-serif" opacity=".5">90°</text>`);
+
+/* ════ DONKEY KICKS ════ */
+const SVG_donkeyKicks=c=>W(`${LBL('DONKEY KICKS',c)}${GND(170)}
+  ${L(65,145,52,170,4,c)}<ellipse cx="48" cy="170" rx="9" ry="4" fill="${c}" opacity=".4"/>
+  ${L(115,142,105,170,4,c)}<ellipse cx="101" cy="170" rx="9" ry="4" fill="${c}" opacity=".4"/>
+  ${L(65,145,70,118,3.5,c)}${J(70,118,5,c)}${L(70,118,77,95,3.5,c)}
+  ${L(115,142,120,115,3.5,c)}${J(120,115,5,c)}${L(120,115,125,92,3.5,c)}
+  ${L(77,95,178,90,5,c)}${L(60,95,92,95,3.5,c)}
+  ${NK(68,84,77,95,c)}${H(62,74,10,12,c)}
+  ${L(178,90,188,122,4.5,c)}${J(188,122,5.5,c)}${L(188,122,190,170,4,c)}
+  <ellipse cx="190" cy="170" rx="9" ry="4" fill="${c}" opacity=".4"/>
+  ${L(178,90,202,66,5,c)}${J(202,66,6,c)}${L(202,66,238,46,4.5,c)}
+  <ellipse cx="244" cy="43" rx="9" ry="5" fill="${c}" opacity=".5" transform="rotate(-22,244,43)"/>
+  ${M(182,88,24,13,c,.32)}
+  ${ARR(202,66,238,40,c,.68)}
+  <path d="M202 66 Q222 90 210 112" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3,2" opacity=".35"/>`);
+
+/* ════ PLANCHE ════ */
+const SVG_planche=c=>W(`${LBL('PLANCHE',c)}${GND(164)}
+  ${L(90,158,130,158,6,c)}${L(192,158,228,158,6,c)}
+  ${J(90,158,5.5,c)}${J(228,158,5.5,c)}
+  ${L(90,158,94,130,4,c)}${J(94,130,5.5,c)}
+  ${L(228,158,222,130,4,c)}${J(222,130,5.5,c)}
+  ${L(94,130,222,130,5.5,c)}
+  <rect x="128" y="116" width="82" height="13" rx="6.5" fill="${c}" opacity=".16"/>
+  ${L(94,130,265,120,5,c)}${J(222,122,6.5,c)}
+  ${M(222,121,20,10,c,.22)}
+  ${L(222,122,263,118,4.5,c)}${J(263,118,5,c)}${L(263,118,298,115,4,c)}
+  <ellipse cx="300" cy="114" rx="6" ry="8" fill="${c}" opacity=".45"/>
+  ${NK(94,130,80,118,c)}${H(76,107,10,12,c)}
+  <circle cx="32" cy="48" r="20" fill="none" stroke="${c}" stroke-width="1.5" opacity=".4"/>
+  ${L(32,32,32,48,2.2,c)}${L(32,48,44,56,2.2,c)}
+  <text x="32" y="82" fill="${c}" font-size="10" text-anchor="middle" font-family="sans-serif" font-weight="700" opacity=".55">30-40s</text>`);
+
+/* ════ CRUNCH ════ */
+const SVG_crunch=c=>W(`${LBL('CRUNCH',c)}${GND(185)}
+  <rect x="38" y="183" width="244" height="4" rx="2" fill="${c}" opacity=".08"/>
+  ${L(218,185,252,185,5,c)}${L(225,185,220,155,4,c)}${L(252,185,244,155,4,c)}
+  ${J(220,155,5.5,c)}${J(244,155,5.5,c)}
+  ${L(220,155,202,128,4.5,c)}${L(244,155,222,128,4.5,c)}
+  ${L(202,128,108,140,5,c)}${J(202,128,5.5,c)}
+  ${L(108,140,88,118,5,c)}${J(88,118,5.5,c)}
+  ${M(148,132,60,14,c,.26)}
+  ${L(88,118,75,100,4,c)}${L(68,102,110,98,3.5,c)}
+  ${L(68,102,64,84,3,c)}${L(64,84,78,78,2.5,c)}
+  ${L(110,98,112,81,3,c)}${L(112,81,100,75,2.5,c)}
+  ${NK(85,100,86,86,c)}${H(86,75,10,12,c)}
+  <path d="M108 140 Q95 125 86 100" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="4,3" opacity=".45"/>
+  ${ARR(86,100,83,80,c,.55)}`);
+
+/* ════ RUSSIAN TWIST ════ */
+const SVG_russianTwist=c=>W(`${LBL('RUSSIAN TWIST',c)}${GND(185)}
+  <rect x="58" y="183" width="204" height="4" rx="2" fill="${c}" opacity=".08"/>
+  ${J(158,155,6.5,c)}
+  ${L(158,155,115,128,5,c)}${J(115,128,5.5,c)}${L(115,128,92,146,4,c)}
+  <ellipse cx="87" cy="149" rx="9" ry="5" fill="${c}" opacity=".4" transform="rotate(28,87,149)"/>
+  ${L(158,155,200,128,5,c)}${J(200,128,5.5,c)}${L(200,128,222,146,4,c)}
+  <ellipse cx="227" cy="149" rx="9" ry="5" fill="${c}" opacity=".4" transform="rotate(-28,227,149)"/>
+  ${L(158,155,132,116,5,c)}${M(144,134,28,14,c,.3)}
+  ${L(106,106,158,110,3.5,c)}
+  ${L(106,106,75,118,3.5,c)}${L(75,118,62,130,3,c)}
+  <circle cx="58" cy="133" r="10" fill="none" stroke="${c}" stroke-width="2.2" opacity=".72"/>
+  ${L(158,110,170,120,3,c)}
+  ${NK(132,116,130,103,c)}${H(129,93,10,12,c)}
+  <path d="M88 98 Q130 83 172 98" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="5,3" opacity=".42"/>
+  ${ARR(172,98,184,108,c,.55)}
+  <text x="58" y="94" fill="${c}" font-size="22" opacity=".38">↺</text>`);
+
+/* ════ ABDOS PORTEFEUILLE ════ */
+const SVG_abdoPortefeuille=c=>W(`${LBL('ABDOS PORTEFEUILLE',c)}${GND(185)}
+  <rect x="58" y="183" width="204" height="4" rx="2" fill="${c}" opacity=".08"/>
+  ${J(162,154,7,c)}
+  ${L(162,154,215,118,5,c)}${J(215,118,5.5,c)}${L(215,118,252,100,4,c)}
+  <ellipse cx="257" cy="97" rx="9" ry="5" fill="${c}" opacity=".45" transform="rotate(-20,257,97)"/>
+  ${L(162,154,218,122,4.5,c)}
+  ${L(162,154,118,118,5,c)}${M(140,135,30,14,c,.3)}
+  ${L(98,108,142,112,3.5,c)}
+  ${L(98,108,76,100,3.5,c)}${L(76,100,58,94,3,c)}
+  ${L(142,112,160,104,3.5,c)}${L(160,104,178,98,3,c)}
+  <circle cx="215" cy="98" r="15" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="3,2" opacity=".45"/>
+  ${NK(118,118,115,105,c)}${H(113,95,10,12,c)}
+  <path d="M113 95 Q162 154 257 97" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="6,4" opacity=".22"/>`);
+
+/* ════ GAINAGE LATÉRAL ════ */
+const SVG_gainage=c=>W(`${LBL('GAINAGE LATÉRAL',c)}${GND(178)}
+  ${L(52,172,98,172,6,c)}${J(52,172,5.5,c)}
+  ${L(52,172,56,140,4.5,c)}${J(56,140,6.5,c)}
+  ${L(56,140,265,158,6,c)}
+  <rect x="88" y="136" width="108" height="13" rx="6.5" fill="${c}" opacity=".16" transform="rotate(2.5,88,136)"/>
+  ${L(258,155,295,160,4.5,c)}
+  <ellipse cx="298" cy="162" rx="9" ry="5" fill="${c}" opacity=".45" transform="rotate(5,298,162)"/>
+  ${L(142,145,132,110,4,c)}${J(132,110,5.5,c)}${L(132,110,126,86,3.5,c)}
+  <ellipse cx="124" cy="80" rx="7" ry="5" fill="${c}" opacity=".42"/>
+  ${J(205,152,6.5,c)}${M(165,146,32,12,c,.22)}
+  ${NK(56,140,48,128,c)}${H(44,117,10,12,c)}
+  <rect x="18" y="28" width="64" height="26" rx="8" fill="${c}" opacity=".1"/>
+  <text x="50" y="45" fill="${c}" font-size="11" font-family="sans-serif" text-anchor="middle" font-weight="700" opacity=".62">30-40s</text>`);
+
+/* ════ PONT FESSIER ════ */
+const SVG_pontFessier=c=>W(`${LBL('PONT FESSIER',c)}${GND(185)}
+  <rect x="38" y="183" width="244" height="4" rx="2" fill="${c}" opacity=".08"/>
+  ${L(52,148,112,146,5,c)}${J(52,148,5.5,c)}${J(112,146,5.5,c)}
+  ${L(52,148,38,160,3,c)}${L(38,160,33,178,2.5,c)}
+  ${L(112,146,128,156,3,c)}${L(128,156,130,174,2.5,c)}
+  ${NK(52,148,48,136,c)}${H(44,126,10,12,c)}
+  ${L(112,146,170,102,5.5,c)}
+  ${J(170,102,9,c)}${M(170,102,34,17,c,.35)}
+  ${L(170,102,190,148,5,c)}${L(170,102,205,144,4.5,c)}
+  ${J(190,148,5.5,c)}${J(205,144,5.5,c)}
+  ${L(190,148,186,185,4.5,c)}${L(205,144,207,185,4.5,c)}
+  ${L(170,185,198,185,5,c)}${L(194,185,220,185,5,c)}
+  ${ARR(170,102,170,72,c,.68)}
+  <path d="M112 146 Q140 118 170 102" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="4,3" opacity=".4"/>`);
+
+/* ════ SQUAT SUMO ════ */
+const SVG_sumoSquat=c=>W(`${LBL('SQUAT SUMO',c)}${GND(185)}
+  <ellipse cx="160" cy="185" rx="58" ry="6" fill="${c}" opacity=".08"/>
+  ${L(70,185,100,185,5,c)}${L(220,185,250,185,5,c)}
+  ${L(70,185,62,178,3.5,c)}${L(250,185,258,178,3.5,c)}
+  ${L(85,185,90,148,4.5,c)}${L(235,185,230,148,4.5,c)}
+  ${J(90,148,5.5,c)}${J(230,148,5.5,c)}
+  ${L(90,148,130,108,5,c)}${L(230,148,190,108,5,c)}
+  ${L(130,108,190,108,5,c)}${J(130,108,5.5,c)}${J(190,108,5.5,c)}
+  ${M(160,124,42,13,c,.2)}${M(160,108,30,13,c,.28)}
+  ${L(160,108,158,66,5.5,c)}${L(132,76,188,76,3.5,c)}
+  ${L(132,76,148,92,3,c)}${L(188,76,172,92,3,c)}
+  ${L(148,92,160,96,2.5,c)}${L(172,92,160,96,2.5,c)}
+  <circle cx="160" cy="96" r="7" fill="${c}" opacity=".35"/>
+  ${NK(158,66,158,54,c)}${H(159,44,10,12,c)}
+  ${L(70,195,250,195,1.5,c)}
+  <text x="160" y="193" fill="${c}" font-size="8" font-family="sans-serif" text-anchor="middle" opacity=".42">LARGE ÉCART</text>`);
+
+const SVGS={squat:SVG_squat,hipThrust:SVG_hipThrust,elevationLaterale:SVG_elevLat,
+  fenteBulgare:SVG_fenteBulgare,donkeyKicks:SVG_donkeyKicks,planche:SVG_planche,
+  crunch:SVG_crunch,russianTwist:SVG_russianTwist,abdoPortefeuille:SVG_abdoPortefeuille,
+  gainage:SVG_gainage,pontFessier:SVG_pontFessier,sumoSquat:SVG_sumoSquat};
+
+/* ═══ PROGRAM ═══ */
+const PROG=[
+  {d:0,dn:'LUNDI',type:'session',th:'tf',tl:'Fessiers Purs',col:'#e07a62',bg:'rgba(196,97,74,.1)',bo:'rgba(196,97,74,.3)',
+    msg:"Bienvenue Mounira ! 🔥 Aujourd'hui on sculpte tes fessiers. Concentre-toi sur la contraction au sommet de chaque mouvement — c'est là que tout se joue. Tu vas sentir brûler, c'est le signe que tu travailles les bonnes fibres !",
+    exs:[
+      {n:'SQUAT',svg:'squat',type:'reps',sets:3,reps:10,rest:45,
+       tip:"Descends jusqu'à ce que tes cuisses soient parallèles au sol. Pousse dans les talons pour remonter, serre les fessiers en haut."},
+      {n:'HIP THRUST',svg:'hipThrust',type:'reps',sets:3,reps:10,rest:45,
+       tip:"Pousse le bassin vers le plafond, maintiens 1s en serrant fort. Épaules sur le banc, barre sur les hanches."},
+      {n:'FENTE BULGARE',svg:'fenteBulgare',type:'reps',sets:3,reps:10,rest:45,
+       tip:"Buste droit, descends lentement. Le genou avant ne dépasse pas la pointe du pied. 10 reps par jambe."},
+      {n:'DONKEY KICKS',svg:'donkeyKicks',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Contracte le fessier en poussant le talon vers le plafond. Le dos reste plat, pas de cambrure. 10 reps par jambe."},
+    ]},
+  {d:1,dn:'MARDI',type:'rest',th:'tr',tl:'Repos actif'},
+  {d:2,dn:'MERCREDI',type:'session',th:'ta',tl:'Abdos & Core',col:'#62c48e',bg:'rgba(74,158,114,.1)',bo:'rgba(74,158,114,.3)',
+    msg:"Aujourd'hui c'est le core, Mounira ! 💚 Un ventre fort c'est la fondation de tout ton corps. Respire bien : expire à l'effort, inspire à la descente. Ces exercices te donnent une posture royale.",
+    exs:[
+      {n:'PLANCHE',svg:'planche',type:'iso',sets:3,durations:[30,35,40],rest:45,
+       tip:"Corps en ligne droite de la tête aux talons. Rentre le ventre, serre les fessiers. Si tu trembles, tu travailles !"},
+      {n:'CRUNCH',svg:'crunch',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Ne tire pas sur ta nuque ! Regarde le plafond, soulève juste les épaules. Expire fort en contractant."},
+      {n:'RUSSIAN TWIST',svg:'russianTwist',type:'reps',sets:3,reps:10,rest:30,
+       tip:"10 rotations de chaque côté. Garde les pieds en l'air pour plus d'intensité. Le mouvement vient des obliques."},
+      {n:'ABDOS PORTEFEUILLE',svg:'abdoPortefeuille',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Soulève buste et jambes simultanément vers le centre. Expire en montant, inspire en descendant lentement."},
+    ]},
+  {d:3,dn:'JEUDI',type:'rest',th:'tr',tl:'Repos actif'},
+  {d:4,dn:'VENDREDI',type:'session',th:'tm',tl:'Mixte Fessiers+Core',col:'#9d7fcb',bg:'rgba(123,94,167,.1)',bo:'rgba(123,94,167,.3)',
+    msg:"Séance mixte Mounira ! 💜 On combine fessiers et core pour une synergie maximale. Cette combo brûle plus et renforce ta stabilité. Respiration parfaite : expire à l'effort !",
+    exs:[
+      {n:'SQUAT SUMO',svg:'sumoSquat',type:'reps',sets:3,reps:10,rest:45,
+       tip:"Pieds largement écartés, pointes vers l'extérieur. Cible l'intérieur des cuisses ET les fessiers. Descends profond !"},
+      {n:'PONT FESSIER',svg:'pontFessier',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Allongée sur le dos, pousse les hanches au max. Tiens 2s en haut. Essaie à une jambe pour plus de défi."},
+      {n:'GAINAGE LATÉRAL',svg:'gainage',type:'iso',sets:3,durations:[30,35,40],rest:40,
+       tip:"Une série sur le côté gauche, une sur le droit. Corps en ligne droite. Soulève les hanches si elles tombent !"},
+      {n:'CRUNCH',svg:'crunch',type:'reps',sets:3,reps:10,rest:30,
+       tip:"On finit par le core. Expire fort à chaque contraction — c'est ce qui creuse la sangle abdominale."},
+    ]},
+  {d:5,dn:'SAMEDI',type:'rest',th:'tr',tl:'Repos actif'},
+  {d:6,dn:'DIMANCHE',type:'session',th:'tg',tl:'Fessiers Avancés',col:'#d4a847',bg:'rgba(212,168,71,.1)',bo:'rgba(212,168,71,.3)',
+    msg:"Dernière séance Mounira — et c'est la plus intense ! 🏆 Tu as bossé dur toute la semaine. Aujourd'hui tu récoltes les fruits. Donne tout ce qu'il te reste. Finis la semaine en FORCE !",
+    exs:[
+      {n:'HIP THRUST',svg:'hipThrust',type:'reps',sets:3,reps:10,rest:45,
+       tip:"Version avancée : ralentis la descente sur 3 secondes (tempo excentrique). Ça double l'intensité sur les fessiers."},
+      {n:'DONKEY KICKS',svg:'donkeyKicks',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Ajoute une bande de résistance si tu en as une. 10 reps lentes par jambe, jamais se précipiter."},
+      {n:'ÉLÉVATION LATÉRALE',svg:'elevationLaterale',type:'reps',sets:3,reps:10,rest:30,
+       tip:"Debout ou allongée sur le côté, contrôle le mouvement. Cible le moyen fessier pour l'effet arrondi."},
+      {n:'SQUAT',svg:'squat',type:'reps',sets:3,reps:10,rest:45,
+       tip:"On finit par le squat pour tout vider ! Descends en 3 temps, monte en 1. Finish strong, Mounira !"},
+    ]},
+];
+
+/* ─── BUILD GRID ─── */
+function buildGrid(){
+  const g=document.getElementById('wgrid');
+  PROG.forEach((day,i)=>{
+    const iS=day.type==='session';
+    const card=document.createElement('div');
+    card.className=`dc ${day.th} ${iS?'click':'dim'}`;
+    card.innerHTML=`<div class="dci">
+      <div class="dn">${i+1}</div>
+      <div class="di">
+        <div class="di-lbl">${day.dn}</div>
+        <div class="di-ttl">${iS?day.tl.toUpperCase():'REPOS'}</div>
+        <div class="di-sub">${iS?'4 exercices · 15 min':'Récupération & marche légère'}</div>
+      </div>
+      <span class="dbg">${iS?'🔥 Séance':'😴 Repos'}</span>
+      ${iS?'<span class="darr">›</span>':''}
+    </div>`;
+    if(iS) card.addEventListener('click',()=>openSess(i));
+    g.appendChild(card);
+  });
+}
+
+/* ─── SESSION ─── */
+function openSess(i){
+  const d=PROG[i];
+  const panel=document.getElementById('sp');
+  panel.classList.add('open');
+  document.getElementById('fab').classList.add('show');
+  panel.scrollTop=0;
+  document.getElementById('sh').innerHTML=`
+    <button class="btnbk" onclick="closeSess()">‹ Programme</button>
+    <div class="stop">
+      <div>
+        <div class="slbl">${d.dn} · SÉANCE</div>
+        <div class="sttl" style="color:${d.col}">${d.tl.toUpperCase()}</div>
+        <div class="smeta">4 exercices · 3 séries · ~15 min</div>
+      </div>
+      <div class="sdur">15<small>min</small></div>
+    </div>`;
+  const cb=document.getElementById('cb');
+  cb.style.borderColor=d.bo; cb.style.background=d.bg;
+  cb.innerHTML=`<p>${d.msg}</p><div class="csig" style="color:${d.col}">💬 COACH MOUNIRA</div>`;
+  const el=document.getElementById('el');
+  el.innerHTML='';
+  d.exs.forEach((ex,idx)=>{
+    let pills='';
+    if(ex.type==='reps'){
+      for(let s=1;s<=ex.sets;s++) pills+=`<span class="pill">Série ${s} · ${ex.reps} reps</span>`;
+      pills+=`<span class="pill" style="color:${d.col};background:${d.bg};border:1px solid ${d.bo}">⏱ ${ex.rest}s repos</span>`;
+    } else {
+      ex.durations.forEach((dur,s)=>pills+=`<span class="pill" style="color:${d.col};background:${d.bg};border:1px solid ${d.bo}">Série ${s+1} · ${dur}s</span>`);
+      pills+=`<span class="pill">⏱ ${ex.rest}s repos</span>`;
+    }
+    const c=document.createElement('div');
+    c.className='ec';
+    c.innerHTML=`<div class="esvg">${SVGS[ex.svg]?SVGS[ex.svg](d.col):''}</div>
+      <div class="ebody">
+        <div class="ecnt">EXERCICE ${idx+1} / ${d.exs.length}</div>
+        <div class="ename" style="color:${d.col}">${ex.n}</div>
+        <div class="pills">${pills}</div>
+        <div class="tbox"><span class="tico">💡</span><span>${ex.tip}</span></div>
+      </div>`;
+    el.appendChild(c);
+  });
+}
+function closeSess(){
+  document.getElementById('sp').classList.remove('open');
+  document.getElementById('fab').classList.remove('show');
+}
+
+/* ─── TIMER ─── */
+let tv=45,tr=false,ti=null;
+function openT(){document.getElementById('tmr').classList.add('show');updT()}
+function closeT(){
+  document.getElementById('tmr').classList.remove('show');
+  clearInterval(ti);tr=false;tv=45;
+  document.getElementById('tplay').textContent='▶';updT()}
+function setTV(s){clearInterval(ti);tr=false;tv=s;document.getElementById('tplay').textContent='▶';updT()}
+function resetTV(){clearInterval(ti);tr=false;tv=45;document.getElementById('tplay').textContent='▶';updT()}
+function toggleTV(){
+  if(tr){clearInterval(ti);tr=false;document.getElementById('tplay').textContent='▶';}
+  else{
+    if(tv<=0)setTV(45);tr=true;document.getElementById('tplay').textContent='⏸';
+    ti=setInterval(()=>{
+      tv--;const el=document.getElementById('tnum');updT();
+      el.style.color=tv<=5?'#e07a62':'#f0ede8';
+      if(tv<=0){clearInterval(ti);tr=false;document.getElementById('tplay').textContent='▶';el.textContent='GO!';el.style.color='#62c48e';}
+    },1000);}
+}
+function updT(){const el=document.getElementById('tnum');if(tv>0){el.textContent=tv;el.style.color='#f0ede8';}}
+
+buildGrid();
+</script>
+</body>
+</html>
